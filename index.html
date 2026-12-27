@@ -4,28 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aamir Abbas — 3D Library Room</title>
-<meta name="claude:search" content="A 3D library room portfolio. Switch on the desk lamp, look around the wooden bookshelves and tap a titled book to watch it open and visit its page. Social and contact buttons sit on the side.">
+<meta name="claude:search" content="A 3D library room portfolio. Switch on the desk lamp, explore the wooden bookshelves, walk a third-person character around the room and tap a book on the side table to open its page. Contact links are in the menu.">
 <meta name="description" content="Aamir Abbas — interactive 3D library portfolio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="scene" tabindex="0" aria-label="Library room. Arrow keys se ghumo."></canvas>
-<button id="lamp">💡 Lamp on karo</button>
-<p id="hint">Andhera hai… lamp ka button dabao</p>
-
-<nav id="social" aria-label="Contact">
-  <a data-s="github" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-  <a data-s="linkedin" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-  <a data-s="email" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-  <a data-s="phone" aria-label="Phone"><i class="fa-solid fa-phone"></i></a>
-  <a data-s="whatsapp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-  <a data-s="instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+<canvas id="scene" tabindex="0" aria-label="Library room. Move with W A S D or arrow keys, drag to look."></canvas>
+<button id="menuBtn" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+<button id="view">👁 Eye view</button>
+<nav id="social" aria-label="Contact links" hidden>
+  <a data-s="github"><i class="fa-brands fa-github"></i><span>GitHub</span></a>
+  <a data-s="linkedin"><i class="fa-brands fa-linkedin-in"></i><span>LinkedIn</span></a>
+  <a data-s="instagram"><i class="fa-brands fa-instagram"></i><span>Instagram</span></a>
+  <a data-s="email"><i class="fa-solid fa-envelope"></i><span>Email</span></a>
+  <a data-s="phone"><i class="fa-solid fa-phone"></i><span>Phone</span></a>
+  <a data-s="whatsapp"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>
 </nav>
+<button id="lamp">💡 Turn on the lamp</button>
+<p id="hint">It is dark… press the lamp button</p>
+<button id="goBooks">📚 Go to books</button>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
 
 <div id="list" hidden></div>
-<div id="open" hidden><p id="openTitle"></p><a id="go" target="_blank" rel="noopener">Page kholo ↗</a><button id="back">← Wapas rakho</button></div>
+<div id="open" hidden><p id="openTitle"></p><a id="go" target="_blank" rel="noopener">Open page ↗</a><button id="back">← Put it back</button></div>
 <div id="fade"></div>
 <div id="toast" role="status"></div>
 
