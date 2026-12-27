@@ -3,79 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aamir Abbas — 3D Virtual Library</title>
-<meta name="claude:search" content="An interactive 3D portfolio styled as a futuristic library. Rotate the room 360 degrees, pick a glowing book, turn it around and read its chapters. Neon blue shelves, hologram globe and galaxy ceiling.">
+<title>Aamir Abbas — 3D Library Room</title>
+<meta name="claude:search" content="A 3D library room portfolio. Switch on the desk lamp, look around the wooden bookshelves and tap a titled book to watch it open and visit its page. Social and contact buttons sit on the side.">
+<meta name="description" content="Aamir Abbas — interactive 3D library portfolio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="scene" aria-label="3D library"></canvas>
-<div id="loader"><div class="orb"></div><p>Library khul rahi hai…</p></div>
+<canvas id="scene" tabindex="0" aria-label="Library room. Arrow keys se ghumo."></canvas>
+<button id="lamp">💡 Lamp on karo</button>
+<p id="hint">Andhera hai… lamp ka button dabao</p>
 
-<header id="top">
-  <button id="menuBtn" class="chip" aria-label="Menu">☰</button>
-  <div class="search">
-    <input id="search" type="search" placeholder="Search library… (python, french)" autocomplete="off">
-    <div id="results" class="glass" hidden></div>
-  </div>
-  <button id="libBtn" class="chip" aria-label="Books library">📚</button>
-</header>
+<nav id="social" aria-label="Contact">
+  <a data-s="github" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+  <a data-s="linkedin" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+  <a data-s="email" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+  <a data-s="phone" aria-label="Phone"><i class="fa-solid fa-phone"></i></a>
+  <a data-s="whatsapp" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+  <a data-s="instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+</nav>
 
-<aside id="nav" class="glass panel">
-  <img src="avatar.jpg" alt="Aamir Abbas">
-  <h2>Aamir Abbas</h2>
-  <p>Developer &amp; Learner</p>
-  <button class="chip" id="spin">⟳ 360° View</button>
-  <nav>
-    <button data-go="about">👤 About Me</button>
-    <button data-go="education">🎓 Education</button>
-    <button data-go="programming">🧩 Skills</button>
-    <button data-go="projects">🚀 Projects</button>
-    <button data-lib>📘 Books Library</button>
-    <button data-go="achievements">🏆 Achievements</button>
-    <button data-go="contact">✉️ Contact</button>
-  </nav>
-</aside>
+<div id="list" hidden></div>
+<div id="open" hidden><p id="openTitle"></p><a id="go" target="_blank" rel="noopener">Page kholo ↗</a><button id="back">← Wapas rakho</button></div>
+<div id="fade"></div>
+<div id="toast" role="status"></div>
 
-<aside id="lib" class="glass panel">
-  <h3>📖 Books Library</h3>
-  <p>Explore my collection of books</p>
-  <div id="libList"></div>
-  <button class="primary" id="explore">Explore Books →</button>
-</aside>
-
-<div id="rotate" class="glass">
-  <button id="left" aria-label="Rotate left">‹</button>
-  <button id="auto">360°</button>
-  <button id="right" aria-label="Rotate right">›</button>
-</div>
-<div id="zoom">
-  <button class="chip" id="zin" aria-label="Zoom in">＋</button>
-  <button class="chip" id="zout" aria-label="Zoom out">－</button>
-</div>
-<div id="hint">Drag to look around · Scroll / pinch to zoom · Tap a book</div>
-
-<div id="inspect" hidden>
-  <p id="inspectTitle"></p>
-  <small>Drag to rotate the book 360°</small>
-  <div><button class="chip" id="back">← Return</button><button class="primary" id="open">Open Book</button></div>
-</div>
-
-<div id="reader" hidden role="dialog" aria-modal="true">
-  <div class="book">
-    <div class="page left">
-      <h2 id="rTitle"></h2>
-      <p id="rSub"></p>
-      <ol id="chapters"></ol>
-    </div>
-    <div class="page right" id="page"></div>
-    <button id="close" aria-label="Close">✕</button>
-    <div class="turn"><button class="chip" id="prev">‹ Prev</button><span id="num"></span><button class="chip" id="next">Next ›</button></div>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="data.js"></script>
+<script src="links.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
