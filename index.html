@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aamir Abbas — 3D Virtual Library</title>
+<meta name="claude:search" content="An interactive 3D portfolio styled as a futuristic library. Rotate the room 360 degrees, pick a glowing book, turn it around and read its chapters. Neon blue shelves, hologram globe and galaxy ceiling.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D library"></canvas>
+<div id="loader"><div class="orb"></div><p>Library khul rahi hai…</p></div>
+
+<header id="top">
+  <button id="menuBtn" class="chip" aria-label="Menu">☰</button>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search library… (python, french)" autocomplete="off">
+    <div id="results" class="glass" hidden></div>
+  </div>
+  <button id="libBtn" class="chip" aria-label="Books library">📚</button>
+</header>
+
+<aside id="nav" class="glass panel">
+  <img src="avatar.jpg" alt="Aamir Abbas">
+  <h2>Aamir Abbas</h2>
+  <p>Developer &amp; Learner</p>
+  <button class="chip" id="spin">⟳ 360° View</button>
+  <nav>
+    <button data-go="about">👤 About Me</button>
+    <button data-go="education">🎓 Education</button>
+    <button data-go="programming">🧩 Skills</button>
+    <button data-go="projects">🚀 Projects</button>
+    <button data-lib>📘 Books Library</button>
+    <button data-go="achievements">🏆 Achievements</button>
+    <button data-go="contact">✉️ Contact</button>
+  </nav>
+</aside>
+
+<aside id="lib" class="glass panel">
+  <h3>📖 Books Library</h3>
+  <p>Explore my collection of books</p>
+  <div id="libList"></div>
+  <button class="primary" id="explore">Explore Books →</button>
+</aside>
+
+<div id="rotate" class="glass">
+  <button id="left" aria-label="Rotate left">‹</button>
+  <button id="auto">360°</button>
+  <button id="right" aria-label="Rotate right">›</button>
+</div>
+<div id="zoom">
+  <button class="chip" id="zin" aria-label="Zoom in">＋</button>
+  <button class="chip" id="zout" aria-label="Zoom out">－</button>
+</div>
+<div id="hint">Drag to look around · Scroll / pinch to zoom · Tap a book</div>
+
+<div id="inspect" hidden>
+  <p id="inspectTitle"></p>
+  <small>Drag to rotate the book 360°</small>
+  <div><button class="chip" id="back">← Return</button><button class="primary" id="open">Open Book</button></div>
+</div>
+
+<div id="reader" hidden role="dialog" aria-modal="true">
+  <div class="book">
+    <div class="page left">
+      <h2 id="rTitle"></h2>
+      <p id="rSub"></p>
+      <ol id="chapters"></ol>
+    </div>
+    <div class="page right" id="page"></div>
+    <button id="close" aria-label="Close">✕</button>
+    <div class="turn"><button class="chip" id="prev">‹ Prev</button><span id="num"></span><button class="chip" id="next">Next ›</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
