@@ -4,21 +4,29 @@ html,body{height:100%;overflow:hidden;background:#060403;color:#ffeed2;font-fami
 #scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
 button,#go{border:1px solid #d9a441;border-radius:30px;background:rgba(30,17,8,.85);padding:11px 22px}
-#lamp{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:5;box-shadow:0 0 24px #d9a441;white-space:nowrap}
-body.lit #lamp{left:14px;bottom:14px;transform:none;box-shadow:none;padding:8px 14px;font-size:13px}
-#hint{position:fixed;left:0;right:0;bottom:28px;text-align:center;font-size:14px;opacity:.8;pointer-events:none}
-body.lit #hint{bottom:auto;top:14px}
-#social{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:10px}
-#social a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;color:#fff;box-shadow:0 4px 12px #000a;transition:transform .2s}
-#social a:hover{transform:scale(1.15)}
-[data-s=github]{background:#24292f}[data-s=linkedin]{background:#0a66c2}[data-s=email]{background:#c5392f}
-[data-s=phone]{background:#1f8f4d}[data-s=whatsapp]{background:#25d366}[data-s=instagram]{background:#c13584}
+#lamp{position:fixed;left:50%;bottom:160px;transform:translateX(-50%);z-index:5;box-shadow:0 0 24px #d9a441;white-space:nowrap}
+body.lit #lamp{left:12px;top:12px;bottom:auto;transform:none;box-shadow:none;padding:8px 14px;font-size:13px}
+#hint{position:fixed;left:0;right:0;bottom:214px;text-align:center;font-size:14px;opacity:.8;pointer-events:none}
+body.lit #hint{bottom:auto;top:66px;padding:0 70px;font-size:12px}
+#menuBtn{position:fixed;right:12px;top:12px;z-index:11;width:46px;height:46px;padding:0;border-radius:12px}
+#social{position:fixed;right:12px;top:66px;z-index:10;display:flex;flex-direction:column;gap:6px;padding:10px;background:#1e1108f2;border:1px solid #d9a441;border-radius:14px;width:190px}
+#social a{display:flex;align-items:center;gap:12px;padding:6px;border-radius:10px;font-size:15px}
+#social a:hover{background:#ffffff18}
+#social i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff}
+[data-s=github] i{background:#24292f}[data-s=linkedin] i{background:#0a66c2}[data-s=email] i{background:#c5392f}
+[data-s=phone] i{background:#1f8f4d}[data-s=whatsapp] i{background:#25d366}[data-s=instagram] i{background:#c13584}
+#view{position:fixed;right:66px;top:12px;z-index:5;height:46px;padding:0 14px;font-size:13px;border-radius:12px}
+body.opening #view{display:none}
+#stick{position:fixed;left:18px;bottom:22px;z-index:5;width:112px;height:112px;border-radius:50%;border:2px solid #d9a441;background:#1e110899;touch-action:none}
+#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#d9a441}
+#goBooks{position:fixed;right:14px;bottom:22px;z-index:5;padding:9px 16px;font-size:14px}
+body.opening #stick,body.opening #goBooks,body.opening #lamp,body.opening #hint{display:none}
 #open{position:fixed;left:0;right:0;bottom:26px;z-index:8;text-align:center;text-shadow:0 0 8px #000}
 #openTitle{font-size:22px;margin-bottom:12px}
 #go{display:inline-block;background:#d9a441;color:#1b0f05;font-weight:700;margin-right:8px}
 #fade{position:fixed;inset:0;background:#f6ecd4;opacity:0;pointer-events:none;z-index:7;transition:opacity .5s}
 #fade.on{opacity:.92}
-#toast{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:9;background:#2a180b;border:1px solid #d9a441;border-radius:12px;padding:10px 16px;font-size:14px;width:max-content;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast{position:fixed;top:110px;left:50%;transform:translateX(-50%);z-index:9;background:#2a180b;border:1px solid #d9a441;border-radius:12px;padding:10px 16px;font-size:14px;width:max-content;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.on{opacity:1}
 #list{position:fixed;inset:0;overflow:auto;padding:60px 70px 90px 20px;text-align:center}
 #list button{display:block;margin:10px auto;width:min(280px,100%)}
