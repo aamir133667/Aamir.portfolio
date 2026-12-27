@@ -1,7 +1,7 @@
 /* ===== SIRF YEH FILE EDIT KARO =====
    Har book ka link url:'' me daalo (https:// ke saath). Nayi book chahiye to ek line aur jodo. */
 window.BOOKS = [
-  { title:'Projects',       color:'#1f4e79', url:'' },
+  { title:'Projects',       color:'#1f4e79', url:'https://ansaritech0512-commits.github.io/Frontend/index.html' },
   { title:'About Me',       color:'#7a1f2b', url:'' },
   { title:'Programming',    color:'#1d5c3f', url:'' },
   { title:'AI & ML',        color:'#4b2a78', url:'' },
