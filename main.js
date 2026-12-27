@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const framed = window.self !== window.top; // preview ke andar auto redirect nahi chalta
+const framed = window.self !== window.top; // auto redirect does not work inside a preview frame
 
 let toastTimer;
 function toast(msg) {
@@ -8,15 +8,17 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 3500);
 }
 
-/* ---------- Side buttons ---------- */
+/* ---------- Menu links ---------- */
+function setMenu(open) { $('#social').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); }
+$('#menuBtn').onclick = () => setMenu($('#social').hidden);
 document.querySelectorAll('[data-s]').forEach(a => {
   const key = a.dataset.s, value = (window.SOCIAL[key] || '').trim();
   const href = { email: 'mailto:' + value, phone: 'tel:' + value.replace(/\s/g, ''), whatsapp: 'https://wa.me/' + value.replace(/\D/g, '') }[key] || value;
   a.href = value ? href : '#';
   if (value && !['email', 'phone'].includes(key)) { a.target = '_blank'; a.rel = 'noopener'; }
   a.onclick = e => {
-    if (!value) { e.preventDefault(); toast(a.getAttribute('aria-label') + ': links.js me add karo'); }
-    else if (key === 'phone' || key === 'email') toast(value); // number / email dikh bhi jaye
+    if (!value) { e.preventDefault(); toast(a.textContent.trim() + ' link has not been added yet'); }
+    else if (key === 'phone' || key === 'email') toast(value);
   };
 });
 
@@ -64,13 +66,13 @@ async function start() {
   const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
   const cyl = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 32, 1);
 
-  /* ---------- Lights (shuru me band) ---------- */
-  const hemi = new THREE.HemisphereLight('#ffe9c8', '#2a1608', .06); scene.add(hemi);
-  const point = (color, x, y, z) => { const l = new THREE.PointLight(color, 0, 30, 1); l.position.set(x, y, z); scene.add(l); return l; };
+  /* ---------- Lights (off at start) ---------- */
+  const hemi = new THREE.HemisphereLight('#ffe9c8', '#2a1608', .06); scene.add(hemi); hemi.layers.enable(1);
+  const point = (color, x, y, z) => { const l = new THREE.PointLight(color, 0, 30, 1); l.position.set(x, y, z); l.layers.enable(1); scene.add(l); return l; };
   const lampLight = point('#ffb45a', 0, 2.75, -3.6);
   const ceiling = point('#ffd9a0', 0, 7.2, 0);
 
-  /* ---------- Kamra ---------- */
+  /* ---------- Room ---------- */
   const floorMap = woodMap('#5a3419', true);
   floorMap.wrapS = floorMap.wrapT = THREE.RepeatWrapping; floorMap.repeat.set(3, 3);
   add(new THREE.PlaneGeometry(16, 16), std('#ffffff', { map: floorMap, roughness: .45 }), 0, 0, 0).rotation.x = -Math.PI / 2;
@@ -81,7 +83,7 @@ async function start() {
   add(new THREE.SphereGeometry(.5, 20, 12), std('#fff1d0', { emissive: '#ffcf80', emissiveIntensity: 0 }), 0, 7.5, 0).name = 'bulbTop';
   const topBulb = scene.getObjectByName('bulbTop');
 
-  /* ---------- Shelves aur books ---------- */
+  /* ---------- Shelves ---------- */
   const wood = std('#ffffff', { map: woodMap('#4a2812', false), roughness: .55 });
   const spines = [0, 1, 2].map(style => std('#ffffff', { roughness: .6, map: texture(64, 256, (g, w, h) => {
     const shade = g.createLinearGradient(0, 0, w, 0);
@@ -96,17 +98,13 @@ async function start() {
   const colors = ['#6b1e22', '#1d3557', '#1f4d36', '#7a4a1e', '#3d2352', '#2b2b2b', '#9c7a3c', '#5a2d1a', '#c9b58c', '#14505a'];
   const fillGeo = box(1, 1, 1), dummy = new THREE.Object3D(), tint = new THREE.Color();
   const rows = [.3, 1.55, 2.8, 4.05, 5.3];
-  // order: saamne, daayein, baayein, peeche
+  // order: front, right, left, back
   const walls = [0, -Math.PI / 2, Math.PI / 2, Math.PI].map(a => {
     const g = new THREE.Group(); g.rotation.y = a;
     g.position.set(-Math.sin(a) * 7.9, 0, -Math.cos(a) * 7.9);
     scene.add(g); return g;
   });
-  const perWall = walls.map((_, w) => window.BOOKS.filter((b, i) => i % 4 === w));
-  // har wall par linked books ki x jagah
-  const slots = n => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * Math.min(2.4, 12 / n));
-
-  walls.forEach((wall, w) => {
+  walls.forEach(wall => {
     add(box(16, 8, .1), std('#24140b'), 0, 4, -.15, wall);
     [...rows, 6.55].forEach(y => add(box(14.4, .12, .85), wood, 0, y, .35, wall));
     [-7.2, -3.6, 3.6, 7.2].forEach(x => add(box(.18, 6.6, .9), wood, x, 3.3, .37, wall));
@@ -116,14 +114,12 @@ async function start() {
       const mesh = new THREE.InstancedMesh(fillGeo, [paper, paper, paper, paper, m, m], 220);
       mesh.count = 0; mesh.frustumCulled = false; wall.add(mesh); return mesh;
     });
-    const gaps = slots(perWall[w].length);
-    rows.forEach((y, row) => {
+    rows.forEach(y => {
       let x = -7.05;
       while (x < 6.9) {
         const t = .1 + Math.random() * .14, h = .72 + Math.random() * .34;
-        const taken = row === 2 && gaps.some(s => x + t > s - .3 && x < s + .3);
         const post = [-3.6, 3.6].some(p => x + t > p - .12 && x < p + .12);
-        if (!taken && !post) {
+        if (!post) {
           const mesh = meshes[Math.floor(Math.random() * 3)];
           dummy.position.set(x + t / 2, y + .06 + h / 2, .32 + Math.random() * .08);
           dummy.scale.set(t * .93, h, .6);
@@ -137,7 +133,7 @@ async function start() {
     });
   });
 
-  /* Link wali books: cover, pages aur spine alag, taaki sach me khule */
+  /* Linked books: separate cover, pages and spine so they really open */
   function makeBook(data) {
     const W = .75, H = 1.15, T = .34;
     const art = (w, h, draw) => std('#ffffff', { roughness: .5, map: texture(w, h, (g) => {
@@ -179,23 +175,29 @@ async function start() {
     book.userData = { data, front, pages };
     return book;
   }
+  /* Side table: projects behind (raised), other sections in front */
+  add(box(1.9, .14, 7.6), wood, -5.9, 1.13, 0);
+  [-3.6, 3.6].forEach(z => [-6.7, -5.1].forEach(x => add(box(.14, 1.1, .14), wood, x, .55, z)));
+  add(box(.6, .95, 7.2), wood, -6.45, 1.67, 0);
   const books = [];
-  walls.forEach((wall, w) => slots(perWall[w].length).forEach((x, i) => {
-    const b = makeBook(perWall[w][i]);
-    b.position.set(x, rows[2] + .06 + .575, .55);
-    b.rotation.y = Math.PI / 2; // spine saamne
-    b.userData.home = { parent: wall, pos: b.position.clone(), quat: b.quaternion.clone() };
-    wall.add(b); books.push(b);
-  }));
+  const place = (list, x, baseY) => list.forEach((data, i) => {
+    const b = makeBook(data), gap = Math.min(1.05, 7 / list.length);
+    b.position.set(x, baseY + .575, ((list.length - 1) / 2 - i) * gap);
+    b.rotation.y = Math.PI / 2; // cover faces the room
+    b.userData.home = { parent: scene, pos: b.position.clone(), quat: b.quaternion.clone() };
+    scene.add(b); books.push(b);
+  });
+  place(window.BOOKS.filter(b => b.project), -6.45, 2.15);
+  place(window.BOOKS.filter(b => !b.project), -5.45, 1.2);
 
-  /* Naam ki takhti */
+  /* Name plaque */
   add(box(4.6, .85, .1), std('#ffffff', { map: texture(920, 170, (g, w, h) => {
     g.fillStyle = '#2a1608'; g.fillRect(0, 0, w, h);
     g.strokeStyle = g.fillStyle = '#f4cf78'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 82px Georgia'; g.fillText('Aamir Abbas', w / 2, h / 2);
   }) }), 0, 7.3, .2, walls[0]);
 
-  /* ---------- Table aur lamp ---------- */
+  /* ---------- Desk and lamp ---------- */
   const brass = std('#b98a3a', { metalness: .6, roughness: .35 });
   add(box(3.2, .14, 1.6), wood, 0, 1.3, -3.8);
   [[-1.45, -.65], [1.45, -.65], [-1.45, .65], [1.45, .65]].forEach(([x, z]) => add(box(.14, 1.3, .14), wood, x, .65, -3.8 + z));
@@ -209,17 +211,35 @@ async function start() {
   add(new THREE.SphereGeometry(.07, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff5a3c' }), 0, .13, .3, lamp); // switch
   [['#6b1e22', 0], ['#1d3557', 1], ['#1f4d36', 2]].forEach(([c, i]) => add(box(.8 - i * .06, .14, .55), std(c), -1, 1.45 + i * .14, -3.7).rotation.y = i * .18);
 
+  /* ---------- Third-person character ---------- */
+  const hero = new THREE.Group(); hero.position.set(0, 0, 3); hero.rotation.y = Math.PI; scene.add(hero);
+  const skin = std('#c98e68'), hoodie = std('#23385e'), jeans = std('#27272e'), hair = std('#17100c');
+  const limb = (x, y, len, r, mat, parent = hero) => {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, 0); parent.add(pivot);
+    add(new THREE.CapsuleGeometry(r, len, 4, 10), mat, 0, -len / 2, 0, pivot);
+    return pivot;
+  };
+  const legs = [-.17, .17].map(x => limb(x, 1.05, .85, .13, jeans));
+  const arms = [-.46, .46].map(x => limb(x, 1.85, .68, .1, hoodie));
+  add(new THREE.CapsuleGeometry(.32, .5, 6, 16), hoodie, 0, 1.5, 0, hero);
+  add(new THREE.SphereGeometry(.27, 24, 18), skin, 0, 2.3, 0, hero);
+  add(new THREE.SphereGeometry(.29, 24, 12, 0, Math.PI * 2, 0, Math.PI * .55), hair, 0, 2.34, -.03, hero).rotation.x = -.3;
+  [-.09, .09].forEach(x => add(new THREE.SphereGeometry(.033, 8, 8), hair, x, 2.32, .255, hero));
+  // [minX, maxX, minZ, maxZ]: side table and desk
+  const blocks = [[-7.6, -4.6, -4.2, 4.2], [-2, 2, -5, -2.6]];
+  const free = (x, z) => Math.abs(x) < 6.6 && Math.abs(z) < 6.6 && !blocks.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
+
   /* ---------- Light on / off ---------- */
   let lit = false, level = 0;
   function toggleLamp() {
     lit = !lit;
     document.body.classList.toggle('lit', lit);
-    $('#lamp').textContent = lit ? '💡 Off' : '💡 Lamp on karo';
-    $('#hint').textContent = lit ? 'Ghumne ke liye drag karo · book tap karo' : 'Andhera hai… lamp ka button dabao';
+    $('#lamp').textContent = lit ? '💡 Off' : '💡 Turn on the lamp';
+    $('#hint').textContent = lit ? 'Joystick / WASD to walk · drag to look · tap a book' : 'It is dark… press the lamp button';
   }
   $('#lamp').onclick = toggleLamp;
 
-  /* ---------- Book kholna ---------- */
+  /* ---------- Opening a book ---------- */
   let active = null, anims = [];
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const tween = (dur, step, delay = 0) => anims.push({ t: -delay, dur, step });
@@ -228,8 +248,10 @@ async function start() {
     tween(dur, k => { p ||= obj.position.clone(); q ||= obj.quaternion.clone(); obj.position.lerpVectors(p, pos, k); obj.quaternion.slerpQuaternions(q, quat, k); }, delay);
   }
   function openBook(b) {
-    if (active || !lit) { if (!lit) toast('Pehle lamp on karo 💡'); return; }
+    if (active || !lit) { if (!lit) toast('Turn on the lamp first 💡'); return; }
     active = b;
+    setMenu(false); hero.visible = false; document.body.classList.add('opening');
+    b.traverse(o => o.layers.set(1));
     const { data, front, pages } = b.userData;
     const url = data.url.trim();
     camera.attach(b);
@@ -242,7 +264,7 @@ async function start() {
       $('#open').hidden = false;
       $('#openTitle').textContent = data.title;
       $('#go').hidden = !url;
-      if (!url) return toast(data.title + ': link abhi nahi hai, links.js me daalo');
+      if (!url) return toast(data.title + ': link has not been added yet');
       $('#go').href = url;
       if (!framed) { $('#fade').classList.add('on'); setTimeout(() => location.assign(url), 550); }
     };
@@ -254,15 +276,24 @@ async function start() {
     $('#open').hidden = true; $('#fade').classList.remove('on');
     [front, ...pages].forEach(p => { const from = p.rotation.y; tween(.4, k => { p.rotation.y = from * (1 - k); }); });
     home.parent.attach(b);
+    hero.visible = true; document.body.classList.remove('opening');
     fly(b, home.pos, home.quat, .9, .3);
+    anims[anims.length - 1].done = () => { if (active !== b) b.traverse(o => o.layers.set(0)); };
   }
   $('#back').onclick = putBack;
-  addEventListener('pageshow', e => { if (e.persisted) putBack(); }); // back button se lautne par
+  addEventListener('pageshow', e => { if (e.persisted) putBack(); }); // returning with the back button
 
   /* ---------- Controls ---------- */
-  let yaw = 0, pitch = 0, goalYaw = 0, goalPitch = 0, fov = 0, moved = 0, pinch = 0;
+  const VIEWS = [['eye', '👁 Eye view'], ['front', '🙂 Front view'], ['third', '🎥 Third person']];
+  let view = 0;
+  const mode = () => VIEWS[view][0];
+  const camYaw = () => yaw + (mode() === 'front' ? Math.PI : 0);
+  $('#view').onclick = () => { view = (view + 1) % VIEWS.length; $('#view').textContent = VIEWS[view][1]; pitch = mode() === 'eye' ? 0 : .12; };
+  let yaw = 0, pitch = 0, dist = 4.6, moved = 0, pinch = 0, step = 0, target = null;
   const pointers = new Map(), ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  const keys = new Set(), stick = { x: 0, y: 0, id: null };
   const clamp = THREE.MathUtils.clamp;
+  ray.layers.enableAll();
   function hit(e) {
     mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
     ray.setFromCamera(mouse, camera);
@@ -275,7 +306,7 @@ async function start() {
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) moved = 0;
-    pinch = 0;
+    pinch = 0; target = null; setMenu(false);
   });
   canvas.addEventListener('pointermove', e => {
     const p = pointers.get(e.pointerId);
@@ -285,11 +316,11 @@ async function start() {
     if (active) return;
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch) fov = clamp(fov + (pinch - d) * .1, -35, 10);
+      if (pinch) dist = clamp(dist + (pinch - d) * .02, 2.5, 7.5);
       pinch = d; return;
     }
-    goalYaw += dx * .005;
-    goalPitch = clamp(goalPitch + dy * .004, -.6, .6);
+    yaw -= dx * .006;
+    pitch = clamp(pitch + dy * .004, -.25, .75);
   });
   const up = e => {
     const tap = pointers.size === 1 && moved < 8 && e.type === 'pointerup';
@@ -300,24 +331,79 @@ async function start() {
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { if (!active) fov = clamp(fov + e.deltaY * .03, -35, 10); }, { passive: true });
+  canvas.addEventListener('wheel', e => { if (!active) dist = clamp(dist + e.deltaY * .005, 2.5, 7.5); }, { passive: true });
+
+  const joy = $('#stick'), knob = $('#knob');
+  function moveStick(e) {
+    const r = joy.getBoundingClientRect();
+    let x = (e.clientX - r.left - r.width / 2) / 40, y = (e.clientY - r.top - r.height / 2) / 40;
+    const len = Math.max(1, Math.hypot(x, y)); stick.x = x / len; stick.y = y / len;
+    knob.style.transform = `translate(${stick.x * 34}px,${stick.y * 34}px)`;
+  }
+  joy.addEventListener('pointerdown', e => { stick.id = e.pointerId; joy.setPointerCapture(e.pointerId); target = null; moveStick(e); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); });
+  const release = () => { stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+  joy.addEventListener('pointerup', release);
+  joy.addEventListener('pointercancel', release);
+
   addEventListener('keydown', e => {
-    if (e.key === 'Escape') putBack();
-    if (active) return;
-    if (e.key === 'ArrowLeft') goalYaw += .25;
-    if (e.key === 'ArrowRight') goalYaw -= .25;
+    if (e.key === 'Escape') { setMenu(false); putBack(); }
+    keys.add(e.code); target = null;
   });
+  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('blur', () => { keys.clear(); release(); });
+  $('#goBooks').onclick = () => { target = new THREE.Vector3(-2.3, 0, 0); };
+
+  function walk(dt) {
+    const down = (...c) => c.some(k => keys.has(k)) ? 1 : 0;
+    const side = stick.x + down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft');
+    const fwd = -stick.y + down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');
+    const a = camYaw();
+    let vx = side * Math.cos(a) - fwd * Math.sin(a);
+    let vz = -side * Math.sin(a) - fwd * Math.cos(a);
+    if (target) { // "Go to books": walk there, then face the table
+      vx = target.x - hero.position.x; vz = target.z - hero.position.z;
+      const turn = Math.atan2(Math.sin(Math.PI / 2 - camYaw()), Math.cos(Math.PI / 2 - camYaw()));
+      yaw += turn * Math.min(1, dt * 4); pitch += ((mode() === 'eye' ? .08 : .5) - pitch) * Math.min(1, dt * 4);
+      if (Math.hypot(vx, vz) < .15) {
+        vx = vz = 0; hero.rotation.y = -Math.PI / 2;
+        if (Math.abs(turn) < .02) target = null;
+      }
+    }
+    const len = Math.hypot(vx, vz);
+    if (len > .05) {
+      const speed = 3.6 * dt / Math.max(1, len), p = hero.position;
+      if (free(p.x + vx * speed, p.z)) p.x += vx * speed;
+      if (free(p.x, p.z + vz * speed)) p.z += vz * speed;
+      const face = Math.atan2(vx, vz) - hero.rotation.y;
+      hero.rotation.y += Math.atan2(Math.sin(face), Math.cos(face)) * Math.min(1, dt * 12);
+      step += dt * 9;
+    } else step = 0;
+    legs.forEach((l, i) => { l.rotation.x = Math.sin(step + i * Math.PI) * .6; });
+    arms.forEach((a, i) => { a.rotation.x = -Math.sin(step + i * Math.PI) * .45; });
+  }
+  function follow() {
+    const p = hero.position, a = camYaw(), flat = Math.cos(pitch) * dist;
+    hero.visible = mode() !== 'eye';
+    if (mode() === 'eye') { // camera at the character's eyes
+      camera.position.set(p.x, 2.45, p.z);
+      camera.lookAt(p.x - Math.sin(a) * Math.cos(pitch), 2.45 - Math.sin(pitch), p.z - Math.cos(a) * Math.cos(pitch));
+      return;
+    }
+    camera.position.set(
+      clamp(p.x + Math.sin(a) * flat, -7, 7),
+      clamp(2.7 + Math.sin(pitch) * dist, 1.2, 7.4),
+      clamp(p.z + Math.cos(a) * flat, -7, 7));
+    camera.lookAt(p.x, 2.3, p.z);
+  }
   function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; }
   addEventListener('resize', resize); resize();
-  camera.rotation.order = 'YXZ';
-  camera.position.set(0, 3.4, 0);
 
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), .05), k = 1 - Math.pow(.001, dt);
-    yaw += (goalYaw - yaw) * k; pitch += (goalPitch - pitch) * k;
-    camera.rotation.set(pitch, yaw, 0);
-    camera.fov = (camera.aspect < 1 ? 78 : 60) + fov; camera.updateProjectionMatrix();
+    const dt = Math.min(clock.getDelta(), .05);
+    if (!active) { walk(dt); follow(); }
+    camera.fov = camera.aspect < 1 ? 74 : 58; camera.updateProjectionMatrix();
     level += ((lit ? 1 : 0) - level) * (1 - Math.pow(.08, dt));
     hemi.intensity = .06 + 1.5 * level;
     lampLight.intensity = 14 * level;
@@ -331,21 +417,29 @@ async function start() {
       a.step(ease(p));
       if (p === 1) { anims.splice(anims.indexOf(a), 1); a.done?.(); }
     }
-    renderer.render(scene, camera);
+    camera.layers.set(0);
+    renderer.autoClear = true; renderer.render(scene, camera);
+    if (active || books.some(b => b.children[0].layers.mask !== 1)) {
+      // draw the opened book on top, so walls and tables never cut through it
+      const bg = scene.background; scene.background = null;
+      renderer.autoClear = false; renderer.clearDepth();
+      camera.layers.set(1); renderer.render(scene, camera);
+      scene.background = bg;
+    }
   });
 }
 
-/* 3D na chale to simple list */
+/* Simple list if 3D fails */
 start().catch(err => {
   console.error(err);
-  $('#lamp').hidden = true; $('#scene').hidden = true;
-  $('#hint').textContent = '3D load nahi hua (internet / WebGL check karo)';
+  ['#lamp', '#scene', '#stick', '#goBooks'].forEach(s => { $(s).hidden = true; });
+  $('#hint').textContent = '3D could not load. Check your internet connection or WebGL.';
   $('#list').hidden = false;
   window.BOOKS.forEach(b => {
     const btn = document.createElement('button');
     btn.textContent = b.title;
     btn.onclick = () => {
-      if (!b.url) return toast(b.title + ': links.js me link daalo');
+      if (!b.url) return toast(b.title + ': link has not been added yet');
       const a = document.createElement('a'); a.href = b.url; a.target = '_blank'; a.rel = 'noopener'; a.click();
     };
     $('#list').appendChild(btn);
