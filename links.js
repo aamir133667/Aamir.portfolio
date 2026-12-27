@@ -1,7 +1,7 @@
 
 window.BOOKS = [
   // projects (back row of the side table)
-  { title:'Project 1', color:'#1f4e79', url:'https://ansaritech0512-commits.github.io/Frontend/index.html', project:true },
+  { title:'Just AI', color:'#1f4e79', url:'https://ansaritech0512-commits.github.io/Frontend/index.html', project:true },
   { title:'Project 2', color:'#7a1f2b', url:'', project:true },
   { title:'Project 3', color:'#1d5c3f', url:'', project:true },
   { title:'Project 4', color:'#4b2a78', url:'', project:true },
