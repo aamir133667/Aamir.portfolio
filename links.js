@@ -3,7 +3,7 @@ window.BOOKS = [
   // projects (back row of the side table)
   { title:'Just AI', color:'#1f4e79', url:'https://ansaritech0512-commits.github.io/Frontend/index.html', project:true },
   { title:'Shop', color:'#7a1f2b', url:'https://aamir133667.github.io/shop/', project:true },
-  { title:'Project 3', color:'#1d5c3f', url:'', project:true },
+  { title:'NextGen', color:'#1d5c3f', url:'https://aamir133667.github.io/NGI/', project:true },
   { title:'Project 4', color:'#4b2a78', url:'', project:true },
   { title:'Project 5', color:'#8a4b16', url:'', project:true },
   { title:'Project 6', color:'#0f5c66', url:'', project:true },
