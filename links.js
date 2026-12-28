@@ -25,7 +25,7 @@ window.SOCIAL = {
   instagram: 'https://instagrsm.com/aamir.86043,   
     // https://instagram.com/username
   email: 'aamir.abbas.vns@gmail.com,      
-  // you@example.com
+
   phone: '7355112379',       // +91XXXXXXXXXX
   whatsapp: '7355112379'     // 91XXXXXXXXXX
 };
