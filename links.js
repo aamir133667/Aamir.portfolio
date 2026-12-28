@@ -20,9 +20,12 @@ window.BOOKS = [
 // Links shown inside the me
 window.SOCIAL = {
   github: '',      // https://github.com/username
-  linkedin: '',    // https://linkedin.com/in/username
-  instagram: '',   // https://instagram.com/username
-  email: '',       // you@example.com
-  phone: '',       // +91XXXXXXXXXX
-  whatsapp: ''     // 91XXXXXXXXXX
+  linkedin: 'https://www.linkedin.com/in/aamir-abbas-b25821440?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAb21jcAWe7UtleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABp--6KqGkWMQTm0h4rq_A_0kFx3l7w8QLP_GeKGPGQ7KT9-7CD59-kriM5oLs_aem__XHaQw6CQxlD6tNlOgLwvQ', 
+  // https://linkedin.com/in/username
+  instagram: 'https://instagrsm.com/aamir.86043,   
+    // https://instagram.com/username
+  email: 'aamir.abbas.vns@gmail.com,      
+  // you@example.com
+  phone: '7355112379',       // +91XXXXXXXXXX
+  whatsapp: '7355112379'     // 91XXXXXXXXXX
 };
